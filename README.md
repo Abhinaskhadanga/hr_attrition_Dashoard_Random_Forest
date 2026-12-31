@@ -1,8 +1,24 @@
-# PeopleLens | HR employee attrition dashboard
+# PeopleLens · Employee attrition analysis with random forests
 
-This four-page Streamlit app uses the supplied random forest and the preprocessing steps from `DS6_RandomForest_Tree.ipynb`. It runs on **Python 3.12** with scikit-learn **1.4.2**, the version recorded in both pickle files.
+[Model results](#holdout-results) · [Dashboard code](app.py) · [Synthetic example](sample_batch.csv) · [Automated tests](tests/test_app.py)
 
-**Model limitation.** The model identified 3 of 39 departures on the original test set. Use it for exploration and voluntary support conversations. A low score can miss a departure. Avoid using scores to make hiring, promotion, pay or termination decisions. The model uses age, gender and marital status. Review subgroup performance, fairness and calibration on appropriate independent data before operational use.
+**What does 87.41% accuracy hide?** On 294 test records, a random forest correctly classifies 257. Always predicting “stay” would get 255 right. The forest identifies just **3 of 39 departures**.
+
+This Streamlit dashboard makes that difference visible. Explore 1,470 records, filter by department, score synthetic examples and inspect feature importance with Plotly. The preprocessing pipeline transforms 30 inputs into 51 features.
+
+## Explore the dashboard
+
+1. In **Executive overview**, filter by Sales and inspect the 446 matching records. Reset the filter.
+2. In **Batch prediction**, upload [sample_batch.csv](sample_batch.csv). Switch to **All records** and compare the two synthetic profiles.
+3. In **Model insights**, compare the confusion matrix with the [gradient boosting notebook](https://github.com/Abhinaskhadanga/hr_attrition_app/blob/main/GradientBoosting_Tree.ipynb). That experiment detected nine departures with six false alarms. The forest detected three with one false alarm.
+
+Run `python check_metrics.py` to recalculate accuracy, precision, recall and F1 from the table below. This check needs only the Python standard library. The full test suite also checks the saved artifacts, CSV handling and dashboard interactions.
+
+**Scope.** This educational dashboard uses sensitive attributes and misses most departures. Never use its predictions for employment decisions. Use only fictional examples for uploads. Feature importance does not establish causation.
+
+## Environment
+
+Use Python 3.12 and scikit-learn 1.4.2 with the pinned dependencies. Verify the source of the bundled pickle files before running the app.
 
 ## Run locally on Windows
 
@@ -38,9 +54,9 @@ python3.12 -m venv .venv
 .venv/bin/python -m streamlit run app.py
 ```
 
-## Recommended GitHub layout
+## Repository structure
 
-Place the extracted contents at the root of one private repository. Preserve capitalization and the hidden configuration folder.
+Preserve the filenames and capitalization below. Keep private data and secrets outside the repository.
 
 | Path | Purpose |
 | --- | --- |
@@ -49,15 +65,13 @@ Place the extracted contents at the root of one private repository. Preserve cap
 | `HR.csv` | Original 1,470 records for the dashboard, preprocessing fit and test split |
 | `preprocessor_tree.pkl` | Original unfitted scikit-learn ColumnTransformer |
 | `random_forest_model.pkl` | Original fitted classifier |
-| `.streamlit/config.toml` | Theme, upload size and error display |
 | `sample_batch.csv` | Two synthetic profiles for checking deployment |
 | `tests/test_app.py` | Automated model and UI checks |
-| `.gitattributes` and `.gitignore` | Protect binary files and exclude local environments, secrets and extra CSV files |
 | `README.md` | Run and deployment instructions |
 
 The notebook is only needed for studying the original training code. Keep it outside the deployment repository. No API key is required.
 
-## Deploy on Streamlit Community Cloud
+## Optional private deployment
 
 1. Create a **private GitHub repository** for this project. Commit the extracted files listed above, including both pickle files. Check that `app.py` and `requirements.txt` appear together in the repository root.
 2. Sign in at [Streamlit Community Cloud](https://share.streamlit.io/) using GitHub. Grant access to this repository when prompted.
